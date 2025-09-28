@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Terminal Agreement</title>
+  <style>
+    :root{
+      --bg:#0b1020; --panel:#0f1724; --text:#cbd5e1; --accent:#8bffa6;
+    }
+    html,body{height:100%;margin:0;background:var(--bg);font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, "Roboto Mono", "Courier New", monospace;color:var(--text);}
+    .wrap{min-height:100%;display:flex;align-items:center;justify-content:center;padding:24px;}
+    .term{
+      width:100%;max-width:920px;background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      border:1px solid rgba(255,255,255,0.03);box-shadow:0 8px 30px rgba(0,0,0,0.6);border-radius:8px;padding:18px;
+    }
+    .header{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+    .dots{display:flex;gap:6px}
+    .dot{width:12px;height:12px;border-radius:50%;}
+    .dot.red{background:#ff6b6b}.dot.yellow{background:#ffd27a}.dot.green{background:#8bffa6}
+    .title{font-weight:700}
+    .screen{background:#071020;border-radius:6px;padding:18px;min-height:360px;overflow:auto;box-shadow:inset 0 1px 0 rgba(255,255,255,0.02);}
+    pre{margin:0;white-space:pre-wrap;word-break:break-word;font-size:14px;line-height:1.45;color:var(--text)}
+    .prompt{color:var(--accent);margin-bottom:12px;font-weight:600}
+    .form{margin-top:14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+    input[type="text"]{background:#09101a;border:1px solid rgba(255,255,255,0.03);padding:8px 10px;border-radius:6px;color:var(--text);min-width:180px}
+    label{font-size:13px}
+    .actions{margin-left:auto;display:flex;gap:8px}
+    button{background:transparent;border:1px solid rgba(255,255,255,0.06);padding:8px 12px;border-radius:6px;color:var(--text);cursor:pointer}
+    button.primary{border-color:var(--accent);box-shadow:0 4px 14px rgba(139,255,166,0.06)}
+    .signed{margin-top:12px;padding:10px;background:rgba(139,255,166,0.03);border-radius:6px;font-size:13px;color:var(--accent);display:none}
+    .small{font-size:12px;color:#9aa7b8}
+    @media(max-width:520px){.screen{min-height:380px;padding:12px} .actions{width:100%;margin-left:0;justify-content:space-between}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="term" role="main" aria-label="Terminal style agreement">
+      <div class="header">
+        <div class="dots" aria-hidden="true">
+          <div class="dot red"></div><div class="dot yellow"></div><div class="dot green"></div>
+        </div>
+        <div>
+          <div class="title">Terminal Agreement</div>
+          <div class="small">Ready to sign. Hosted on GitHub Pages.</div>
+        </div>
+      </div>
+
+      <div class="screen" id="screen" tabindex="0" aria-live="polite">
+        <div class="prompt" id="clockPrompt">Local time: <span id="clock">--:--:--</span></div>
+
+        <pre id="termsText">
+Terms of Use & Data Policy
+
+By using this application (“AI”), you agree to the following:
+
+1. Data Use
+
+You grant the developer permission to collect and use information you provide or generate through the AI.
+
+Such information may be stored and used to improve and train the AI.
+
+
+
+2. No Warranties
+
+The AI is provided “as is.”
+
+The developer makes no guarantees about accuracy, reliability, or availability.
+
+
+
+3. Limitation of Liability
+
+The developer is not responsible for any direct or indirect damage to your device, data, or property caused by using the AI.
+
+The developer is not responsible for emotional distress or harm caused by the AI’s responses.
+
+You use the AI at your own risk.
+
+
+
+4. Content Responsibility
+
+The AI may generate content automatically.
+
+While efforts are made to filter harmful content, the developer does not accept liability for outputs you find offensive, except where required by law.
+
+
+
+5. Changes
+
+These terms may be updated. Continued use means you accept the updated terms.
+        </pre>
+
+        <form id="agreeForm" class="form" onsubmit="return false">
+          <label>
+            <div class="small">Full name</div>
+            <input id="fullname" type="text" placeholder="Enter full name" required autocomplete="name" />
+          </label>
+
+          <label style="display:flex;align-items:center;gap:8px;">
+            <input id="checkAgree" type="checkbox" />
+            <span class="small">I have read and agree to the Terms of Use & Data Policy</span>
+          </label>
+
+          <div class="actions" role="group" aria-label="actions">
+            <button id="declineBtn" type="button">Decline</button>
+            <button id="acceptBtn" class="primary" type="button">Accept & Sign</button>
+          </div>
+        </form>
+
+        <div id="signedBox" class="signed" role="status" aria-live="polite"></div>
+        <div style="margin-top:10px" class="small">Signed records are stored locally only. Use "Download signed record" to export.</div>
+        <div style="margin-top:8px">
+          <button id="downloadBtn" type="button">Download signed record</button>
+          <button id="clearBtn" type="button">Clear local records</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Clock (shows local device time). Updates every 250ms.
+    function pad(v){return v.toString().padStart(2,'0')}
+    function updateClock(){
+      const d=new Date();
+      const h=pad(d.getHours()), m=pad(d.getMinutes()), s=pad(d.getSeconds());
+      document.getElementById('clock').textContent = h + ':' + m + ':' + s;
+    }
+    setInterval(updateClock,250); updateClock();
+
+    // Signing logic
+    const acceptBtn=document.getElementById('acceptBtn');
+    const declineBtn=document.getElementById('declineBtn');
+    const fullname=document.getElementById('fullname');
+    const checkAgree=document.getElementById('checkAgree');
+    const signedBox=document.getElementById('signedBox');
+    const downloadBtn=document.getElementById('downloadBtn');
+    const clearBtn=document.getElementById('clearBtn');
+
+    function makeRecord(name){
+      const now=new Date();
+      return {
+        name: name,
+        timestamp: now.toISOString(),
+        localTime: now.toString(),
+        termsVersion: 'provided-v1'
+      };
+    }
+
+    function showRecord(rec){
+      signedBox.style.display='block';
+      signedBox.textContent = 'Signed by ' + rec.name + ' at ' + rec.localTime;
+    }
+
+    function saveRecord(rec){
+      const key='terminal_agreement_records';
+      const existing=JSON.parse(localStorage.getItem(key) || '[]');
+      existing.push(rec);
+      localStorage.setItem(key, JSON.stringify(existing));
+    }
+
+    acceptBtn.addEventListener('click', ()=>{
+      if(!fullname.value.trim()){ alert('Enter full name'); fullname.focus(); return; }
+      if(!checkAgree.checked){ alert('You must check the agreement box to sign.'); checkAgree.focus(); return; }
+      const rec = makeRecord(fullname.value.trim());
+      saveRecord(rec);
+      showRecord(rec);
+    });
+
+    declineBtn.addEventListener('click', ()=>{
+      signedBox.style.display='block';
+      signedBox.textContent = 'You declined the terms. No record saved.';
+    });
+
+    downloadBtn.addEventListener('click', ()=>{
+      const key='terminal_agreement_records';
+      const data = localStorage.getItem(key) || '[]';
+      const blob = new Blob([data], {type:'application/json'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'terminal_agreement_records.json';
+      document.body.appendChild(a); a.click(); a.remove();
+      URL.revokeObjectURL(url);
+    });
+
+    clearBtn.addEventListener('click', ()=>{
+      if(confirm('Clear all stored signed records from this device?')) {
+        localStorage.removeItem('terminal_agreement_records');
+        signedBox.style.display='none';
+      }
+    });
+
+    // Show existing last record on load if present
+    (function showLast(){
+      const key='terminal_agreement_records';
+      const arr = JSON.parse(localStorage.getItem(key) || '[]');
+      if(arr.length){
+        const last = arr[arr.length-1];
+        showRecord(last);
+      }
+    })();
+  </script>
+</body>
+</html>
